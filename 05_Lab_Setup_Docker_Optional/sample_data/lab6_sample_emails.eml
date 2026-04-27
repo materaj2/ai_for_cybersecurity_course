@@ -1,0 +1,92 @@
+From: "Sarah Chen, CFO" <sarah.chen@globalfinance-corp.com>
+Reply-To: external_finance@bit.ly
+Date: Mon, 15 Apr 2026 09:14:22 +0000
+Subject: URGENT - Wire transfer needed before EOD
+Message-ID: <a8c4e1f2.20260415091422@globalfinance-corp.com>
+X-Mailer: SwiftMail 4.2
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Hi,
+
+I'm in back-to-back meetings with the board today and can't take calls.
+
+Please process the attached invoice and wire $48,300 USD to:
+
+  Account: 9921-4477-1130
+  Routing: 021000089
+  Beneficiary: Pacific Holdings Ltd.
+
+I need this wired before 5pm today - it's tied to a confidential acquisition.
+Don't mention to anyone on the team yet, including Mark.
+
+Confirm by reply when sent.
+
+Sarah
+Sent from my iPhone
+
+---NEXT_EMAIL_BOUNDARY---
+
+From: "Microsoft 365 Security" <security-noreply@microsoft365-update.cf>
+Reply-To: validate@account-verification.tk
+Date: Mon, 15 Apr 2026 14:33:01 +0000
+Subject: [Action Required] Your password expires in 24 hours
+Message-ID: <ms365.20260415143301@microsoft365-update.cf>
+X-Mailer: PostageApp 1.0
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+
+<html>
+<body>
+<p>Dear user,</p>
+
+<p>Your <b>Microsoft 365 password</b> will expire in <b>24 hours</b>.</p>
+
+<p>To keep your account active, please verify your credentials immediately:</p>
+
+<p><a href="http://account-verification.tk/365/login.php?id=8a4b21c">
+   Click here to update password</a></p>
+
+<p>If you do not act within 24 hours, your access to email, OneDrive, and Teams
+will be suspended.</p>
+
+<p>Microsoft 365 Account Security Team</p>
+
+<p style="font-size:9px;color:#888">
+This is an automated message from a no-reply address. Microsoft will never ask you
+for your password by email. Reply to this message with any concerns.
+</p>
+</body>
+</html>
+
+---NEXT_EMAIL_BOUNDARY---
+
+From: GitHub <noreply@github.com>
+Reply-To: noreply@github.com
+Date: Mon, 15 Apr 2026 16:02:11 +0000
+Subject: [github] A new SSH key was added to your account
+Message-ID: <gh-12345.20260415160211@github.com>
+DKIM-Signature: v=1; a=rsa-sha256; d=github.com; s=pf2024; ...
+Authentication-Results: mx.google.com; dkim=pass header.i=@github.com
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Hi @sarah-chen,
+
+A new SSH public key was added to your GitHub account.
+
+  Title: laptop-2026
+  Fingerprint: SHA256:HxvLgN5vYqCqTpZ5kS9wA3FhYkFMc8Yh5JsL2UgZ4Zk
+  Added: 2026-04-15 16:02 UTC
+  IP:    198.51.100.42 (Bucharest, Romania)
+
+If you didn't add this key, your account may be compromised. Please:
+
+  1. Visit https://github.com/settings/ssh
+  2. Remove unrecognised keys
+  3. Reset your password
+  4. Enable 2FA if not already on
+
+Need help? Visit https://github.com/contact/security
+
+GitHub Security

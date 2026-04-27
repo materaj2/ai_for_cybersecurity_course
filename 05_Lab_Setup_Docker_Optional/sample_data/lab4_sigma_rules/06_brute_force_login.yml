@@ -1,0 +1,58 @@
+# Building-block rule — single failed login event
+title: Failed Web Login Attempt
+id: 5e1d8c2a-4f5b-4b7c-8e3d-1a2b3c4d5e6f
+name: web_login_failed
+status: experimental
+description: |
+  Single failed POST to /login (HTTP 401). Building block for the
+  brute-force correlation rule below.
+references:
+  - https://attack.mitre.org/techniques/T1110/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection:
+    method: 'POST'
+    path: '/login'
+    status: 401
+  condition: selection
+falsepositives:
+  - User who genuinely forgot their password (1–5 attempts)
+level: informational
+tags:
+  - attack.credential-access
+  - attack.t1110
+---
+# Correlation rule — 30+ failures from one IP in 5 minutes
+title: Login Brute Force from Single IP
+id: e5f6a7b8-c9d0-1234-ef01-234567890123
+status: experimental
+description: |
+  Detects high-volume failed login attempts from one source IP — classic
+  password-spraying or credential-stuffing pattern. Correlates 30+ failed
+  POST /login events from one src_ip within 5 minutes.
+references:
+  - https://attack.mitre.org/techniques/T1110/
+  - https://owasp.org/www-community/attacks/Brute_force_attack
+author: SECPlayground v3.1
+date: 2026/04/26
+correlation:
+  type: event_count
+  rules:
+    - web_login_failed
+  group-by:
+    - src_ip
+  timespan: 5m
+  condition:
+    gte: 30
+falsepositives:
+  - One user who genuinely forgot their password (usually < 10 attempts)
+  - Misconfigured monitoring agent retrying auth on a stale token
+  - Password rotation script run against a stale credential cache
+level: high
+tags:
+  - attack.credential-access
+  - attack.t1110

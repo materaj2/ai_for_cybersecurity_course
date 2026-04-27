@@ -1,0 +1,30 @@
+- Nikto v2.6.0
+---------------------------------------------------------------------------
++ Target IP:          34.126.153.60
++ Target Hostname:    34.126.153.60
++ Target Port:        80
++ Platform:           Linux/Unix
++ Start Time:         2026-04-26 17:51:34 (GMT7)
+---------------------------------------------------------------------------
++ Server: Apache/2.4.65 (Debian)
++ [999986] /: Retrieved x-powered-by header: PHP/8.1.34.
++ No CGI Directories found (use '-C all' to force check all possible dirs). CGI tests skipped.
++ [999996] /robots.txt: contains 2 entries which should be manually viewed. See: https://developer.mozilla.org/en-US/docs/Glossary/Robots.txt
++ [600050] Apache/2.4.65 appears to be outdated (current is at least 2.4.66).
++ [600625] PHP/8.1.34 appears to be outdated (current is at least 8.5.1).
++ [013587] /: Suggested security header missing: x-content-type-options. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
++ [013587] /: Suggested security header missing: permissions-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
++ [013587] /: Suggested security header missing: content-security-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
++ [013587] /: Suggested security header missing: strict-transport-security. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
++ [013587] /: Suggested security header missing: referrer-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy
++ [999967] /: Web Server returns a valid response with junk HTTP methods which may cause false positives.
++ [95] /admin/login.php?path=\"></form><form%20name=a><input%20name=i%20value=XSS>&lt;script>alert('Vulnerable')</script>: Cookie PHPSESSID created without the httponly flag. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies
++ [001086] /admin/login.php?action=insert&username=test&password=test: phpAuction may allow user admin accounts to be inserted without proper authentication. Attempt to log in with user 'test' password 'test' to verify. See: https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2002-0995
++ [006233] /admin/login.php: Admin login page/section found.
++ [007273] /Dockerfile: Dockerfile found.
++ [007342] /: X-Frame-Options header is deprecated and was replaced with the Content-Security-Policy HTTP header with the frame-ancestors directive. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options
++ [007352] /: The X-Content-Type-Options header is not set. This could allow the user agent to render the content of the site in a different fashion to the MIME type. See: https://www.netsparker.com/web-vulnerability-scanner/vulnerabilities/missing-content-type-header/
++ 8075 requests: 16 errors and 16 items reported on the remote host
++ End Time:           2026-04-26 18:01:54 (GMT7) (620 seconds)
+---------------------------------------------------------------------------
++ 1 host(s) tested

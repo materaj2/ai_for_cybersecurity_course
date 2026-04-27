@@ -1,0 +1,138 @@
+{
+  "_meta": {
+    "produced_by": "Lab 12 — Vuln scan + AI prioritization",
+    "tool_chain": "nuclei + EPSS API + CISA KEV, ranked by Claude Desktop",
+    "target": "secplay-01.lab.example",
+    "scan_date": "2026-04-23T09:55:00Z",
+    "version": "3.0",
+    "use_in_lab": "Lab 14 reads this file to populate the CVE / patch-priority section of every report standard."
+  },
+  "vulnerabilities": [
+    {
+      "id": "VULN-001",
+      "cve": "CVE-2024-1086",
+      "title": "Linux kernel netfilter use-after-free (LPE)",
+      "affected": "Linux kernel 5.4 < 6.6 — host kernel 5.15.0-72",
+      "cvss_v3": 7.8,
+      "epss": 0.93,
+      "in_kev": true,
+      "kev_added": "2024-03-08",
+      "exploitable_remotely": false,
+      "priority": "critical",
+      "action": "patch this week",
+      "evidence": "uname -a returned Linux 5.15.0-72-generic"
+    },
+    {
+      "id": "VULN-002",
+      "cve": "CVE-2021-41773",
+      "title": "Apache HTTP Server path traversal + RCE",
+      "affected": "Apache httpd 2.4.49 — host running 2.4.29 NOT vulnerable",
+      "cvss_v3": 9.8,
+      "epss": 0.97,
+      "in_kev": true,
+      "kev_added": "2021-11-03",
+      "exploitable_remotely": true,
+      "priority": "false-positive",
+      "action": "verify with curl — CONFIRMED not affected (different version)",
+      "evidence": "Apache version banner: 2.4.29 (Ubuntu)"
+    },
+    {
+      "id": "VULN-003",
+      "cve": "CVE-2022-22965",
+      "title": "Spring4Shell — Spring Framework RCE",
+      "affected": "Spring < 5.3.18 — Tomcat 8.5.32 hosts likely-vulnerable apps",
+      "cvss_v3": 9.8,
+      "epss": 0.95,
+      "in_kev": true,
+      "kev_added": "2022-04-04",
+      "exploitable_remotely": true,
+      "priority": "critical",
+      "action": "exploit attempt scheduled in Lab 13",
+      "evidence": "Tomcat 8.5.32 banner + JSP endpoints found"
+    },
+    {
+      "id": "VULN-004",
+      "cve": "CVE-2023-22515",
+      "title": "Confluence Data Center privilege escalation",
+      "affected": "Not applicable — no Confluence on host",
+      "cvss_v3": 10.0,
+      "epss": 0.91,
+      "in_kev": true,
+      "priority": "n/a",
+      "action": "skip — service not present"
+    },
+    {
+      "id": "VULN-005",
+      "cve": "CVE-2023-23397",
+      "title": "Outlook NTLM relay — info disclosure",
+      "affected": "Not applicable — no Outlook web exposed",
+      "cvss_v3": 9.8,
+      "epss": 0.94,
+      "in_kev": true,
+      "priority": "n/a",
+      "action": "skip"
+    },
+    {
+      "id": "VULN-006",
+      "cve": "CVE-2023-49070",
+      "title": "Apache OFBiz pre-auth RCE",
+      "affected": "Not applicable",
+      "cvss_v3": 9.8,
+      "epss": 0.78,
+      "in_kev": true,
+      "priority": "n/a",
+      "action": "skip"
+    },
+    {
+      "id": "VULN-007",
+      "cve": "WP-PLUGIN-2024-11",
+      "title": "WordPress plugin 'shopify-buy-button' SQL injection",
+      "affected": "WordPress 5.8.1 + plugin 1.2.4 detected",
+      "cvss_v3": 9.1,
+      "epss": 0.42,
+      "in_kev": false,
+      "priority": "high",
+      "action": "exploit attempt scheduled in Lab 13",
+      "evidence": "wp-content/plugins/shopify-buy-button/ enumerated"
+    },
+    {
+      "id": "VULN-008",
+      "cve": "CVE-2017-12617",
+      "title": "Apache Tomcat JSP upload RCE",
+      "affected": "Tomcat 8.5.32 — vulnerable if PUT method enabled",
+      "cvss_v3": 8.1,
+      "epss": 0.31,
+      "in_kev": false,
+      "priority": "high",
+      "action": "test in Lab 13 — try PUT method to /manager/html",
+      "evidence": "OPTIONS / returned PUT in Allow header"
+    },
+    {
+      "id": "VULN-009",
+      "cve": "INFO-001",
+      "title": "Exposed .git directory — full source recovery",
+      "affected": "/var/www/.git — 200 OK on /.git/HEAD",
+      "cvss_v3": 7.5,
+      "epss": null,
+      "in_kev": false,
+      "priority": "high",
+      "action": "use git-dumper to recover; review for secrets",
+      "evidence": "GET /.git/HEAD → 200 OK (Lab 11 finding)"
+    },
+    {
+      "id": "VULN-010",
+      "cve": "INFO-002",
+      "title": "Self-signed TLS cert + weak ciphers (3DES)",
+      "affected": "TLS endpoint port 443",
+      "cvss_v3": 5.3,
+      "epss": null,
+      "in_kev": false,
+      "priority": "medium",
+      "action": "issue Let's Encrypt cert; disable 3DES",
+      "evidence": "TLS scan from Lab 11 cite_line 38"
+    }
+  ],
+  "claude_summary": "10 vulns enumerated. 5 are not applicable (different stack). 4 are exploitable on this host: kernel LPE, Spring4Shell, WP plugin SQLi, Tomcat JSP upload. 1 info-disclosure (.git exposure) gives source-code recovery — feeds Lab 14 secure code review.",
+  "patch_this_week": ["VULN-001", "VULN-003", "VULN-007", "VULN-008", "VULN-009"],
+  "patch_next_sprint": ["VULN-010"]
+}

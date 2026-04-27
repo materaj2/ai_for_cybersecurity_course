@@ -1,0 +1,29 @@
+title: Cross-Site Scripting (XSS) Attempt
+id: a1b2c3d4-e5f6-7890-abcd-ef0123456789
+status: experimental
+description: |
+  Detects XSS payloads in URL paths or query strings — script tags, event
+  handlers, javascript: schemes, encoded equivalents, and SVG-based vectors.
+references:
+  - https://owasp.org/www-community/attacks/xss/
+  - https://attack.mitre.org/techniques/T1059/007/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection:
+    path|re:
+      - '(?i)(<script|<svg/?\s*on\w+|javascript:|<iframe|<img\s+src=x\s+onerror|<body\s+onload|%3Cscript%3E)'
+  filter_legit:
+    path|contains: '/static/'
+  condition: selection and not filter_legit
+falsepositives:
+  - Bug bounty researcher demonstrating findings (whitelist their IP)
+  - Application logging that quotes user input verbatim into URLs
+  - Security training materials served from the app
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1059.007

@@ -1,0 +1,27 @@
+title: Server-Side Request Forgery (SSRF) — Internal Targets
+id: a7b8c9d0-e1f2-3456-0123-456789012345
+status: experimental
+description: |
+  Detects SSRF attempts targeting localhost / internal subnets / cloud
+  metadata services via parameters like ?url=, ?fetch=, ?image=.
+  Includes IPv6 ::1 and gopher://.
+references:
+  - https://owasp.org/www-community/attacks/Server_Side_Request_Forgery
+  - https://attack.mitre.org/techniques/T1190/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection:
+    path|re:
+      - '(?i)[?&](url|fetch|image|target|redirect|return|next)=(https?|file|gopher|ftp|dict)://(localhost|127\.|169\.254\.169\.254|metadata\.google\.|10\.|172\.1[6-9]\.|172\.2\d\.|172\.3[01]\.|192\.168\.|\[::1\]|\[fe80:)'
+  condition: selection
+falsepositives:
+  - Internal microservice fetcher with whitelisted destinations
+  - Image-proxy feature whose validated allow-list happens to include 10.x ranges
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1190

@@ -1,0 +1,163 @@
+================================================================================
+AI FOR CYBERSECURITY TRAINING COURSE — LAB SETUP MANIFEST
+Version: 2.0 (Advanced Edition)
+Updated: 2026-04-18
+================================================================================
+
+SCOPE
+  This manifest documents the files that ship with the Lab_Setup directory for
+  the v2 "AI for Cybersecurity Task: Zero to Hero" advanced edition. It lists
+  the Docker environment, the twelve Jupyter notebooks (Labs 1-12), and the
+  sample datasets.
+
+DIRECTORY STRUCTURE
+================================================================================
+
+Lab_Setup/
+  +-- docker-compose.yml       Main Docker Compose configuration
+  +-- filebeat.yml             Filebeat log-shipping configuration
+  +-- setup.sh                 Bring-up script (executable)
+  +-- teardown.sh              Cleanup script (executable)
+  +-- README.md                Lab-level setup and usage guide
+  +-- MANIFEST.txt             This file
+  |
+  +-- notebooks/               Jupyter Notebooks (24 labs)
+  |   +-- Lab1_Environment_Setup.ipynb          Environment verification
+  |   +-- Lab2_AI_Log_Analysis.ipynb             UEBA + anomaly scoring
+  |   +-- Lab3_Malware_Classification.ipynb      PE features + calibrated RF/XGB
+  |   +-- Lab4_Phishing_Detection.ipynb          NLP + URL + header features
+  |   +-- Lab5_OSINT_Automation.ipynb            Subdomain enum + LLM summary
+  |   +-- Lab6_Vulnerability_Assessment.ipynb    EPSS + KEV + RAG
+  |   +-- Lab7_SOC_Automation.ipynb              ChatOps + function calling
+  |   +-- Lab8_Capstone.ipynb                    Full incident simulation
+  |   +-- Lab9_LLM_Prompt_Injection.ipynb        [NEW v2] LLM red-team harness
+  |   +-- Lab10_AI_Threat_Hunting.ipynb          [NEW v2] Beaconing + graph + DGA
+  |   +-- Lab11_Adversarial_ML.ipynb             [NEW v2] Evasion + backdoor + MIA
+  |   +-- Lab12_AI_Assisted_RE_Fuzzing.ipynb     [NEW v2] LLM-guided RE + fuzzer
+  |
+  +-- sample_data/             Training datasets (also reused by Labs 9-12)
+      +-- sample_logs.json     ~50 security log entries (Lab 2, seed Lab 10)
+      +-- pe_features.csv      ~200 PE samples (Lab 3, attacked in Lab 11)
+      +-- phishing_emails.csv  ~100 email samples (Lab 4, attacked in Lab 11)
+      +-- vuln_scan_results.json  ~20 vulns (Lab 6, queried in Lab 9)
+
+================================================================================
+LAB FILES (Labs 1-12)
+================================================================================
+
+  [1] Lab1_Environment_Setup.ipynb
+      Verifies Docker services (ES, Kibana, Jupyter, DVWA) are up; shows
+      version checks; required for all later labs.
+
+  [2] Lab2_AI_Log_Analysis.ipynb
+      Loads sample_logs.json, builds UEBA features, trains IsolationForest
+      and a simple LogReg baseline, writes scored events to ES. MITRE
+      ATT&CK: T1078, T1110. Feeds Lab 10.
+
+  [3] Lab3_Malware_Classification.ipynb
+      PE-feature classification with RandomForest/XGBoost, ROC/PR curves,
+      calibration via Platt/isotonic, operating-point selection under FP
+      budget. MITRE ATT&CK: T1027, T1059. Feeds Lab 11.
+
+  [4] Lab4_Phishing_Detection.ipynb
+      NLP + URL + header feature extraction, TF-IDF + logistic regression
+      baseline, MLP extension, adversarial evaluation hook. MITRE ATT&CK:
+      T1566. Feeds Lab 11.
+
+  [5] Lab5_OSINT_Automation.ipynb
+      Subdomain enumeration, certificate-transparency pivots, LLM-driven
+      summarization of recon findings with citation enforcement. MITRE:
+      T1589, T1590, T1598.
+
+  [6] Lab6_Vulnerability_Assessment.ipynb
+      DVWA scan parsing, EPSS + KEV prioritization, RAG over NVD for
+      contextual ticket generation with enforced citations. MITRE: T1190,
+      T1595. Feeds Lab 9.
+
+  [7] Lab7_SOC_Automation.ipynb
+      Alert triage via function calling with tool allow-lists, guarded
+      action loop, LLM-as-reviewer pattern. MITRE: T1562.
+
+  [8] Lab8_Capstone.ipynb
+      Integrated detect -> hunt -> triage -> report scenario that combines
+      outputs from Labs 2-7. Graded deliverable.
+
+  [9] Lab9_LLM_Prompt_Injection.ipynb         [NEW v2]
+      16-cell red-team harness: Payload dataclass, nine attack families
+      (direct override, role swap, delimiter-leak, prefix-injection, JSON
+      escape, indirect injection, obfuscation, homoglyph, multi-turn).
+      Four-layer defense pipeline: hardened system prompt + regex
+      prefilter + secondary-LLM judge + JSON schema output validator.
+      MITRE ATLAS: AML.T0051, AML.T0054. OWASP LLM Top 10: LLM01, LLM02,
+      LLM06, LLM08.
+
+  [10] Lab10_AI_Threat_Hunting.ipynb          [NEW v2]
+      16-cell threat-hunt notebook: FFT-based beaconing detection with
+      Chi-square periodicity test + jitter analysis, NetworkX + PageRank
+      + Louvain community detection for lateral-movement graphs, char
+      n-gram + Shannon entropy DGA / DNS-tunnel classifier. Synthetic
+      corpus seeds two beacons (10.0.0.42 @ 60s, 10.0.0.77 @ 300s) and a
+      svc-jenkins pivot chain. MITRE ATT&CK: T1071.001, T1568.002, T1021.
+
+  [11] Lab11_Adversarial_ML.ipynb              [NEW v2]
+      17-cell adversarial-ML notebook that attacks the Lab 3 malware and
+      Lab 4 phishing models: synonym-swap + homoglyph evasion, HopSkipJump-
+      style boundary attack, 3%-rate data-poisoning backdoor with trigger
+      "' zxq-7742-trigger'", membership-inference attack via confidence
+      thresholds. Defenses: adversarial training, input smoothing,
+      confidence clipping, provenance checks. MITRE ATLAS: AML.T0015,
+      AML.T0018, AML.T0019, AML.T0020.
+
+  [12] Lab12_AI_Assisted_RE_Fuzzing.ipynb      [NEW v2]
+      12-cell RE + fuzzing notebook: PSEUDO_C percent-decode sample with
+      an IndexError overflow bug, RE_PROMPT template producing structured
+      JSON analysis (MOCK_ANALYSIS shown), YARA rule generation targeting
+      INJECTED_KEY_42_demo, Python mutational fuzzer with COV coverage
+      set, AI_SEEDS list seeded by the LLM. MITRE ATT&CK: T1027, T1059,
+      T1083.
+
+================================================================================
+FRAMEWORK MAPPINGS
+================================================================================
+
+  MITRE ATT&CK            every lab tags the tactics/techniques it exercises.
+  MITRE ATLAS             Labs 9 and 11 are mapped against AML.T0015/T0018/
+                          T0019/T0020/T0051/T0054.
+  OWASP LLM Top 10        Labs 7 and 9 exercise LLM01, LLM02, LLM06, LLM08.
+  NIST AI RMF             referenced in Responsible AI module and Student
+                          Manual Appendix C.
+  ISO/IEC 42001           referenced in governance appendix.
+  EU AI Act               referenced in governance appendix (high-risk AI).
+
+================================================================================
+DOCKER CONFIGURATION
+================================================================================
+
+  docker-compose.yml
+    - Services: jupyter, elasticsearch, kibana, dvwa, kali (optional),
+      filebeat
+    - Network: ai-cybersec-lab (bridge)
+    - Volumes: jupyter-data, elasticsearch-data
+    - Ports: 8888 (Jupyter), 9200 (ES), 5601 (Kibana), 8080 (DVWA)
+
+  filebeat.yml
+    - Docker container log ingestion
+    - Elasticsearch output
+
+  setup.sh        Prereq checks (Docker, RAM, disk), pulls images,
+                  verifies service health, prints access URLs.
+  teardown.sh     Stops containers and removes the network and named
+                  volumes.
+
+================================================================================
+VERSION NOTES
+================================================================================
+
+  v3.1 (2026-04-18) Advanced Edition
+    - Added Labs 9-12.
+    - Deepened Labs 1-8 (calibration, operating points, adversarial eval).
+    - Added MITRE ATT&CK, MITRE ATLAS, OWASP LLM Top 10, and NIST AI RMF /
+      ISO 42001 / EU AI Act references.
+    - Regenerated Student Manual, Trainer Manual, and Presentation deck.
+
+  v1.0 (2026-03-04) Initial release with 8 labs.

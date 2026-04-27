@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "produced_by": "Lab 12 — AI-assisted recon (v3.1)",
+    "tool_chain": "nmap + httpx + nikto, summarised by Claude Desktop with line-citations (v3.1: httpx replaces whatweb for clean macOS install)",
+    "target": "secplay-01.lab.example",
+    "ip": "10.42.99.1",
+    "scan_date": "2026-04-23T09:14:22Z",
+    "scope": "SECPlayground vulnerable VM only — authorised target",
+    "version": "3.1",
+    "use_in_lab": "Lab 14 reads this file to build the technical findings section."
+  },
+  "open_ports": [
+    {"port": 22,    "proto": "tcp", "service": "ssh",       "version": "OpenSSH 7.4 (protocol 2.0)",  "cite_line": 14, "raw": "22/tcp   open  ssh    OpenSSH 7.4 (protocol 2.0)"},
+    {"port": 80,    "proto": "tcp", "service": "http",      "version": "Apache httpd 2.4.29",          "cite_line": 15, "raw": "80/tcp   open  http   Apache httpd 2.4.29 ((Ubuntu))"},
+    {"port": 443,   "proto": "tcp", "service": "https",     "version": "Apache httpd 2.4.29",          "cite_line": 16, "raw": "443/tcp  open  https  Apache httpd 2.4.29 ((Ubuntu))"},
+    {"port": 3306,  "proto": "tcp", "service": "mysql",     "version": "MySQL 5.7.34",                  "cite_line": 17, "raw": "3306/tcp open  mysql  MySQL 5.7.34"},
+    {"port": 8080,  "proto": "tcp", "service": "http-proxy","version": "Apache Tomcat/Coyote JSP 1.1", "cite_line": 18, "raw": "8080/tcp open  http   Apache Tomcat 8.5.32"}
+  ],
+  "web_stack": [
+    {"path": "/",        "tech": ["Apache 2.4.29", "PHP 7.4", "WordPress 5.8.1"],  "cite_line": 22},
+    {"path": "/admin",   "tech": ["WordPress admin login (wp-login.php)"],         "cite_line": 23},
+    {"path": "/api",     "tech": ["Laravel 8.x", "PHP-FPM 7.4"],                    "cite_line": 24},
+    {"path": "/manager", "tech": ["Tomcat manager exposed"],                         "cite_line": 25}
+  ],
+  "interesting_paths": [
+    {"path": "/.git/HEAD",            "code": 200, "note": "Exposed .git directory — full source recoverable",     "cite_line": 28},
+    {"path": "/backup.sql.bak",       "code": 200, "note": "Backup file accessible (4.2 MB)",                       "cite_line": 29},
+    {"path": "/wp-config.php.swp",    "code": 200, "note": "Editor swap file — likely contains DB creds",            "cite_line": 30},
+    {"path": "/manager/html",         "code": 401, "note": "Tomcat Manager — default creds attempted",               "cite_line": 31},
+    {"path": "/api/v1/users",         "code": 200, "note": "Unauthenticated API endpoint — leaks user list",         "cite_line": 32}
+  ],
+  "tls": {
+    "cert_subject": "CN=secplay-01.lab.example",
+    "cert_issuer": "Self-signed",
+    "expires": "2025-12-01",
+    "ciphers_weak": ["TLS_RSA_WITH_3DES_EDE_CBC_SHA"],
+    "cite_line": 38
+  },
+  "claude_summary": "Target exposes 5 services. Highest-value targets: WordPress 5.8.1 (multiple known CVEs), exposed .git directory (full source recovery possible), and unauthenticated /api/v1/users endpoint. Self-signed cert + 3DES cipher suggests low security maturity."
+}

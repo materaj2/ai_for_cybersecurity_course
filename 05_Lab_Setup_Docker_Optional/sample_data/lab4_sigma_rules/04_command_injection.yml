@@ -1,0 +1,27 @@
+title: Command Injection in Web Parameter
+id: c3d4e5f6-a7b8-9012-cdef-012345678901
+status: experimental
+description: |
+  Detects shell metacharacters in URL parameters consistent with OS command
+  injection — semicolon-chained, backtick subshell, $(...), pipe-to-shell,
+  and `wget|curl|nc` callouts.
+references:
+  - https://owasp.org/www-community/attacks/Command_Injection
+  - https://attack.mitre.org/techniques/T1059/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection:
+    path|re:
+      - '(?i)(;\s*(cat|whoami|id|uname|nc|wget|curl|sh|bash|netstat)\b|\$\((curl|wget|sh)|`\s*(id|whoami|uname)\s*`|\|(whoami|id|nc|wget))'
+  condition: selection
+falsepositives:
+  - Tooling integrations that legitimately pass shell-like syntax (rare)
+  - Pentest engagements (whitelist source IP for the window)
+level: high
+tags:
+  - attack.execution
+  - attack.t1059

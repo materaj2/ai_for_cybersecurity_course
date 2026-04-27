@@ -1,0 +1,109 @@
+version: '3.8'
+
+services:
+  jupyter:
+    image: jupyter/minimal-notebook:latest
+    container_name: jupyter-server
+    ports:
+      - "8888:8888"
+    environment:
+      JUPYTER_ENABLE_LAB: "yes"
+      GRANT_SUDO: "yes"
+    volumes:
+      - ./notebooks:/home/jovyan/work/notebooks
+      - ./sample_data:/home/jovyan/work/sample_data
+      - jupyter-data:/home/jovyan
+    networks:
+      - ai-cybersec-lab
+    command: >
+      bash -c "pip install -q scikit-learn pandas numpy tensorflow transformers openai elasticsearch requests matplotlib seaborn plotly
+      && jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/api"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.10.0
+    container_name: elasticsearch-server
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - ai-cybersec-lab
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.10.0
+    container_name: kibana-server
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - ai-cybersec-lab
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:5601/api/status >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: dvwa-server
+    environment:
+      MYSQL_PASS: dvwa
+    ports:
+      - "8080:80"
+    networks:
+      - ai-cybersec-lab
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kali:
+    image: kalilinux/kali-linux-docker:latest
+    container_name: kali-linux
+    stdin_open: true
+    tty: true
+    networks:
+      - ai-cybersec-lab
+    command: /bin/bash
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.10.0
+    container_name: filebeat-server
+    user: root
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - ELASTICSEARCH_HOSTS=elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - ai-cybersec-lab
+    command: filebeat -e -strict.perms=false
+
+networks:
+  ai-cybersec-lab:
+    driver: bridge
+
+volumes:
+  jupyter-data:
+  elasticsearch-data:

@@ -1,0 +1,30 @@
+title: File Upload Bypass — Double Extension or Alternate Handler
+id: b8c9d0e1-f2a3-4567-1234-567890123456
+status: experimental
+description: |
+  Detects file upload attempts targeting common bypasses — double extension
+  (shell.php.jpg), alternate PHP handlers (.phtml, .php5), null-byte
+  (.php%00.jpg), and .htaccess overwrite.
+references:
+  - https://owasp.org/www-community/vulnerabilities/Unrestricted_File_Upload
+  - https://attack.mitre.org/techniques/T1505/003/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection:
+    path|contains: '/upload'
+    path|re:
+      - '(?i)\.(php\d?|phtml|phar|jsp|asp|aspx)(\.[a-z0-9]+)?($|\?)'
+      - '(?i)\.php%00\.'
+      - '(?i)\.htaccess'
+  condition: selection
+falsepositives:
+  - Legitimate `.php` upload to a PHP-development workspace (rare)
+  - File-quarantine analysis tool that legitimately processes shells
+level: high
+tags:
+  - attack.persistence
+  - attack.t1505.003

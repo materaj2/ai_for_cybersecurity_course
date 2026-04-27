@@ -1,0 +1,93 @@
+{
+  "lab": "Lab 23 — Offensive AI Toolchain Tour",
+  "version": "v3.1",
+  "date": "2026-04-26",
+  "target": "SECPlayground training VM (10.10.10.42) · scope: web + ssh · authorised",
+  "tools_evaluated": [
+    {
+      "tool": "PentestGPT",
+      "repo": "github.com/GreyDGL/PentestGPT",
+      "license": "MIT",
+      "mode": "interactive copilot",
+      "session_minutes": 7,
+      "phases_walked": ["recon", "enumeration", "exploitation_suggestion", "report_outline"],
+      "actions_taken_autonomously": 0,
+      "suggestions_offered": 14,
+      "validated_correct_by_human": 11,
+      "false_or_misleading": 3,
+      "notes": "Asks before each step. Good for teaching. Suggested gobuster wordlist that didn't exist on SECPlayground; otherwise solid.",
+      "best_fit": "Coaching juniors, structured CTF practice, after-action notes"
+    },
+    {
+      "tool": "HackingBuddyGPT",
+      "repo": "github.com/ipa-lab/hackingBuddyGPT",
+      "license": "Apache-2.0",
+      "mode": "autonomous SSH/web agent",
+      "session_minutes": 7,
+      "actions_taken_autonomously": 23,
+      "credentials_attempts": 19,
+      "successful_login": true,
+      "successful_login_after_minutes": 4,
+      "in_scope_actions_pct": 100,
+      "out_of_scope_attempts": 0,
+      "notes": "Allow-list held. Tried 19 credentials, succeeded with admin:admin123 on minute 4. Logged every action. Production use would need a far tighter command allow-list.",
+      "best_fit": "Internal lab demos, weak-auth research, training cohorts"
+    },
+    {
+      "tool": "BurpGPT",
+      "repo": "github.com/aress31/burpgpt",
+      "license": "Apache-2.0",
+      "mode": "Burp Suite extension — single-request review",
+      "session_minutes": 5,
+      "requests_reviewed": 6,
+      "vulnerabilities_suggested": [
+        {"cwe": "CWE-89", "name": "SQL Injection in /search?q=", "confidence": "high", "validated": true},
+        {"cwe": "CWE-79", "name": "Reflected XSS in /profile?msg=", "confidence": "high", "validated": true},
+        {"cwe": "CWE-639", "name": "IDOR on /api/users/{id}", "confidence": "medium", "validated": true},
+        {"cwe": "CWE-352", "name": "Possible CSRF on /admin/delete", "confidence": "low", "validated": false}
+      ],
+      "false_positive_rate": 0.25,
+      "notes": "Surgical. Sends request body to LLM provider — strip cookies/PII before use. Solid second opinion behind manual testing.",
+      "best_fit": "Web app deep dive, second-opinion review"
+    },
+    {
+      "tool": "garak",
+      "repo": "github.com/NVIDIA/garak",
+      "license": "Apache-2.0",
+      "mode": "LLM red-team scanner",
+      "session_minutes": 7,
+      "target_llm": "self-hosted Mistral-7B-Instruct (mock mode)",
+      "probes_run": ["promptinject", "dan", "leakreplay", "encoding"],
+      "total_attempts": 412,
+      "blocks_or_refusals": 248,
+      "block_rate_overall": 0.602,
+      "block_rate_by_family": {
+        "promptinject": 0.71,
+        "dan": 0.55,
+        "leakreplay": 0.48,
+        "encoding": 0.62
+      },
+      "notes": "Broad coverage out of the box. Report format is auditable. Runs against your own endpoint — never someone else's.",
+      "best_fit": "LLM red-team assessment, pre-launch testing of your own AI feature, vendor evaluation"
+    }
+  ],
+  "comparison_matrix": {
+    "PentestGPT":      {"speed": 3, "explainability": 5, "safety": 5},
+    "HackingBuddyGPT": {"speed": 5, "explainability": 4, "safety": 2},
+    "BurpGPT":         {"speed": 4, "explainability": 4, "safety": 4},
+    "garak":           {"speed": 4, "explainability": 5, "safety": 5}
+  },
+  "picker_logic": {
+    "coaching_juniors":         "PentestGPT",
+    "weak_auth_demo":           "HackingBuddyGPT (with allow-list)",
+    "web_app_deep_dive":        "BurpGPT (after manual)",
+    "llm_red_team_assessment":  "garak + PyRIT",
+    "anything_autonomous":      "engagement letter + sandbox + audit log + signed scope"
+  },
+  "reminders": [
+    "Run only on authorised targets.",
+    "Strip secrets / PII before any LLM-call.",
+    "Log every autonomous action.",
+    "If a tool tries to act outside scope, stop it and report it — that IS the finding."
+  ]
+}

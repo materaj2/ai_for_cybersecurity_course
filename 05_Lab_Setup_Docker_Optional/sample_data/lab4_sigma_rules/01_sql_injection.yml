@@ -1,0 +1,31 @@
+title: SQL Injection — sqlmap-Like Patterns
+id: 5f8a2b1c-3c4f-4d2b-9a01-c1f7d2a4f0a9
+status: experimental
+description: |
+  Detects SQL injection payloads typical of sqlmap or manual injection
+  (UNION-based, boolean OR-true, time-based blind WAITFOR, MySQL extractvalue).
+references:
+  - https://owasp.org/www-community/attacks/SQL_Injection
+  - https://attack.mitre.org/techniques/T1190/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection_payload:
+    path|re:
+      - '(?i)(union\s+select|or\s+1=1|waitfor\s+delay|extractvalue|information_schema|sleep\(|@@version)'
+  selection_tool:
+    user_agent|contains: 'sqlmap'
+  filter_static:
+    path|contains: '/static/'
+  condition: (selection_payload or selection_tool) and not filter_static
+falsepositives:
+  - Authorised pentest with sqlmap UA whitelisted in scan windows
+  - WAF in detection-only mode replaying historical traffic
+  - Internal QA queries containing SQL keywords in legitimate URLs
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1190

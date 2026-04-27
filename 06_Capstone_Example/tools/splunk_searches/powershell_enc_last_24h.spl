@@ -1,0 +1,8 @@
+index=endpoint sourcetype=Sysmon EventCode=1
+  (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
+  CommandLine="*-enc*" OR CommandLine="*-EncodedCommand*" OR CommandLine="*-ec *"
+| eval cmd_len=len(CommandLine)
+| where cmd_len > 200
+| table _time host User Image ParentImage CommandLine cmd_len
+| sort -_time
+| head 500

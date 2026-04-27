@@ -1,0 +1,27 @@
+# libFuzzer dictionary — give the mutator the protocol's "interesting" bytes.
+# Format: each entry is a quoted string with \xHH escape syntax.
+# When the fuzzer encounters new edges, it splices these in as building blocks.
+
+# Command bytes (the parser branches on these)
+"\xC0"          # CMD_COPY  — Heartbleed-style heap copy
+"\xE0"          # CMD_ECHO  — stack scratch buffer
+"\x10"          # CMD_NOOP
+
+# Header pairs that immediately route to bug paths
+"\xC0\x09"      # COPY with len=9 → heap-overflow by 1 byte
+"\xC0\x10"      # COPY with len=16 → heap-overflow by 8 bytes
+"\xC0\xff"      # COPY with len=255 → heap-overflow by 247 bytes
+"\xE0\x21"      # ECHO with len=33 → stack-overflow by 1 byte
+"\xE0\xff"      # ECHO with len=255 → stack-overflow by 223 bytes
+
+# Boundary lengths around buffer sizes (8 for heap, 32 for stack)
+"\x07"
+"\x08"
+"\x09"
+"\x1f"
+"\x20"
+"\x21"
+"\x40"
+"\x80"
+"\xfe"
+"\xff"

@@ -1,0 +1,27 @@
+# Approved-sender / approved-URL allow-list for phishing triage.
+# Format: one entry per line. '#' starts a comment.
+# Used by .claude/skills/phishing-triage/SKILL.md
+#
+# Keep this small. Over-allowlisting is how phish slip through.
+
+# Internal corporate domains
+company.corp
+company-internal.com
+
+# Trusted SaaS vendors (auth senders)
+noreply@github.com
+noreply@google.com
+noreply@microsoft.com
+no-reply@okta.com
+
+# Payroll / HR — ONLY exact sender
+payroll@adp.com
+benefits@gusto.com
+
+# Security tooling
+alerts@splunkcloud.com
+noreply@crowdstrike.com
+
+# External security reporters (bug bounty, disclosures)
+security@hackerone.com
+security@bugcrowd.com

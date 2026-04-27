@@ -1,0 +1,96 @@
+{
+  "_meta": {
+    "produced_by": "Aggregated outputs of Labs 4, 5, 6, 9, 10",
+    "purpose": "Lab 11 — Defensive report generator. Feed this into Claude Desktop and ask for the report standard you need.",
+    "period_covered": "2026-04-23 06:00 UTC → 2026-04-23 13:00 UTC (one shift)",
+    "version": "3.0",
+    "use_in_lab": "Lab 11 reads this file to produce defensive reports in 5 different formats."
+  },
+  "incident_summary": {
+    "title": "Suspected lateral movement + data staging — Incident-2026-04-23",
+    "severity": "high",
+    "phase": "investigation",
+    "first_seen": "2026-04-23T07:14:22Z",
+    "last_seen": "2026-04-23T11:00:14Z",
+    "affected_hosts": ["WS-FINANCE-01", "WS-FINANCE-02", "FILE-SRV-01", "DC-01"],
+    "affected_users": ["alice.smith", "svc-backup"],
+    "data_at_risk": ["finance Q2 forecast", "payroll 2026", "M&A draft"],
+    "estimated_records": 12500,
+    "containment_status": "host isolated 11:30 UTC"
+  },
+  "lab4_sigma_rules_drafted": [
+    {
+      "title": "Off-Hours Service-Account Auth Burst",
+      "id": "5f8a2b1c-1234-4abc-9def-aabbccddeeff",
+      "logsource": {"product": "windows", "service": "security"},
+      "detection_summary": "EventID 4625, TargetUserName starts-with 'svc-', count > 10 in 5min window",
+      "level": "medium",
+      "false_positive_rate_estimate": "< 1/day",
+      "tested_period": "30-day historical replay — 0 FP"
+    },
+    {
+      "title": "Encoded PowerShell Cmdline",
+      "id": "8c2d1e3f-5678-4abc-9def-aabbccddeeff",
+      "detection_summary": "Process powershell.exe with cmdline containing -EncodedCommand",
+      "level": "high",
+      "false_positive_rate_estimate": "5/day before allow-list"
+    }
+  ],
+  "lab5_pcap_findings": {
+    "c2_candidates": [
+      {"src": "10.42.1.55", "dst": "198.51.100.74", "port": 443, "period_seconds": 60, "fft_score": 24.7, "verdict": "beacon"}
+    ],
+    "tls_anomalies": ["Self-signed cert with CN=evil-update.example", "JA3 hash 7e2af1d020abcdef matches Cobalt Strike default"],
+    "exfil_candidates": [{"dst": "203.0.113.42", "bytes_out": 7920232, "method": "HTTPS POST"}]
+  },
+  "lab6_email_findings": [
+    {"verdict": "phish", "subject": "URGENT - Wire transfer needed before EOD", "iocs": ["external_finance@bit.ly", "9921-4477-1130"]},
+    {"verdict": "phish", "subject": "[Action Required] Your password expires in 24 hours", "iocs": ["account-verification.tk"]},
+    {"verdict": "investigate", "subject": "[github] A new SSH key was added", "iocs": ["198.51.100.42 (Bucharest)"]}
+  ],
+  "lab9_memory_findings": {
+    "process_chain": "OUTLOOK.EXE (7012) → powershell.exe (9252, encoded) → svchost.exe-in-Temp (9244) → cmd.exe (9268) → rundll32.exe (9284, winupd.dll)",
+    "persistence": "HKCU\\...\\Run\\Updater = winupd.dll",
+    "c2_observed": "198.51.100.74:443 — 5 ESTABLISHED on PID 9252 in 5 min",
+    "malware_family_hint": "Mutex Global\\BlackEnergy_Mutex_v3"
+  },
+  "lab10_hunting_results": {
+    "fft_top_beacons": [
+      {"dst_ip": "198.51.100.74", "score": 24.7, "verdict": "C2"},
+      {"dst_ip": "192.0.2.42", "score": 18.2, "verdict": "C2"}
+    ],
+    "epss_top_cves_in_environment": [
+      {"cve": "CVE-2024-1086", "epss": 0.93, "kev": true, "asset_count": 240},
+      {"cve": "CVE-2022-22965", "epss": 0.95, "kev": true, "asset_count": 8}
+    ]
+  },
+  "attck_techniques_observed": [
+    "T1566.001 Spearphishing Attachment",
+    "T1059.001 PowerShell (encoded)",
+    "T1071.001 Application Layer Protocol — Web (C2)",
+    "T1547.001 Registry Run Key persistence",
+    "T1003.003 NTDS dumping",
+    "T1078    Valid Accounts (svc-backup compromise)",
+    "T1021.004 SSH lateral movement",
+    "T1041    Exfiltration over C2",
+    "T1070.001 Indicator Removal: clear event log"
+  ],
+  "metrics": {
+    "alerts_processed": 1247,
+    "true_positive_alerts": 18,
+    "false_positive_alerts": 1229,
+    "mean_time_to_detect_minutes": 47,
+    "mean_time_to_respond_minutes": 132,
+    "mean_time_to_contain_minutes": 256,
+    "ai_assist_time_savings_pct": 62,
+    "detection_coverage_attck_techniques_total": 218,
+    "detection_coverage_attck_techniques_covered": 89,
+    "coverage_percent": 41
+  },
+  "ioc_block_list": {
+    "ips":     ["198.51.100.74", "203.0.113.42", "192.0.2.42"],
+    "domains": ["evil-update.example", "account-verification.tk", "external_finance@bit.ly"],
+    "hashes":  ["f1d9...88c2 (sysupd.exe)"],
+    "files":   ["C:\\Users\\*\\AppData\\Roaming\\winupd.dll", "/tmp/.staged.tar.gz"]
+  }
+}

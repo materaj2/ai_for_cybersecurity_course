@@ -1,0 +1,28 @@
+title: Path Traversal / LFI Attempt
+id: b2c3d4e5-f6a7-8901-bcde-f01234567890
+status: experimental
+description: |
+  Detects path traversal payloads attempting to access files outside the
+  web root — raw `../`, URL-encoded `..%2f`, double-encoding, mixed slashes,
+  and Windows `..\` variants.
+references:
+  - https://owasp.org/www-community/attacks/Path_Traversal
+  - https://attack.mitre.org/techniques/T1083/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection:
+    path|re:
+      - '(?i)(\.\./|\.\.\\|%2e%2e%2f|%2e%2e/|\.\.%2f|\.\.;/|\.\.\.{2,}/|/etc/(passwd|shadow|hosts)|/proc/self|win\.ini)'
+  condition: selection
+falsepositives:
+  - Frontend SPA routes that legitimately use relative paths
+  - File-browser application features that allow controlled `..` traversal
+  - Backup software hitting URLs with encoded paths
+level: high
+tags:
+  - attack.discovery
+  - attack.t1083

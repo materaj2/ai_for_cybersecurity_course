@@ -1,0 +1,33 @@
+title: Log4Shell — JNDI Lookup in HTTP Request
+id: d4e5f6a7-b8c9-0123-def0-123456789012
+status: experimental
+description: |
+  Detects Log4Shell (CVE-2021-44228) JNDI lookups in any HTTP-request field
+  including User-Agent, Referer, and the URL itself. Catches plain
+  `${jndi:` and obfuscated forms like `${${lower:j}ndi:` or `${::-j}`.
+references:
+  - https://nvd.nist.gov/vuln/detail/CVE-2021-44228
+  - https://attack.mitre.org/techniques/T1190/
+author: SECPlayground v3.1
+date: 2026/04/26
+logsource:
+  product: webserver
+  category: webserver
+detection:
+  selection_path:
+    path|re:
+      - '(?i)\$\{[^}]*j(\$\{[^}]*\})?[^}]*ndi[^}]*:[^}]*\}'
+  selection_ua:
+    user_agent|re:
+      - '(?i)\$\{[^}]*j(\$\{[^}]*\})?[^}]*ndi[^}]*:[^}]*\}'
+  selection_referer:
+    referrer|re:
+      - '(?i)\$\{[^}]*j(\$\{[^}]*\})?[^}]*ndi[^}]*:[^}]*\}'
+  condition: 1 of selection_*
+falsepositives:
+  - Internal vulnerability scanners testing for Log4Shell (whitelist)
+  - Bug bounty researchers (note their IP)
+level: critical
+tags:
+  - attack.initial-access
+  - attack.t1190

@@ -1,0 +1,85 @@
+subject,body_text,sender,has_links,urgency_score,label
+Urgent Account Verification Required,Please click here to verify your account immediately Your account will be suspended,security@bank.com,1,9.5,phishing
+Project Update Q1,Please find the attached quarterly report with updated metrics,manager@company.com,0,2.1,legitimate
+VERIFY YOUR ACCOUNT NOW,Click here to verify credentials Account will be closed immediately,support@paypal.com,1,9.8,phishing
+Meeting Notes from Yesterday,Thank you for attending the meeting yesterday here are the compiled notes,team@company.com,0,1.5,legitimate
+Confirm Payment Information,Your payment method needs verification Click to update,billing@amazon.com,1,8.9,phishing
+Weekly Status Report,Here is the status report for this week with team updates,manager@company.com,0,2.3,legitimate
+URGENT ACTION REQUIRED,Your account has been compromised Update password immediately,security@gmail.com,1,9.7,phishing
+Team Lunch Announcement,We are planning a team lunch this Friday at noon,hr@company.com,0,1.2,legitimate
+Click Here to Activate,Your account requires activation click this link now,activation@microsoft.com,1,9.3,phishing
+Budget Review Meeting,Budget review meeting scheduled for Friday at 2pm Conference room B,finance@company.com,0,2.5,legitimate
+RESET YOUR PASSWORD,Your password has expired Reset immediately,security@outlook.com,1,9.6,phishing
+New Training Module Available,A new security training module is now available for all staff,training@company.com,0,1.8,legitimate
+CONFIRM IDENTITY NOW,Please confirm your identity to continue using your account,verify@bank.com,1,9.4,phishing
+Vacation Request Approved,Your vacation request has been approved for July,hr@company.com,0,1.1,legitimate
+COMPLETE VERIFICATION,Complete account verification to avoid suspension,support@apple.com,1,9.5,phishing
+Performance Review Feedback,Your performance review feedback is ready to review,hr@company.com,0,2.4,legitimate
+SUSPICIOUS ACTIVITY DETECTED,Suspicious activity on your account confirm you initiated this,security@amazon.com,1,9.8,phishing
+System Maintenance Notice,System maintenance scheduled for Saturday midnight,it@company.com,0,2.2,legitimate
+UPDATE BILLING INFORMATION,Update your billing information to continue service,billing@netflix.com,1,8.7,phishing
+Code Review Reminder,Please review the pull requests assigned to you,tech@company.com,0,1.9,legitimate
+URGENT SECURITY ALERT,Your account has been locked confirm to unlock,security@yahoo.com,1,9.9,phishing
+Meeting Reschedule,The meeting scheduled for Thursday has been moved to Tuesday,calendar@company.com,0,1.3,legitimate
+VERIFY ACCOUNT IMMEDIATELY,Your account will be deleted if not verified,support@linkedin.com,1,9.6,phishing
+Holiday Schedule,The company will be closed for the holidays from Dec 24 to Jan 2,hr@company.com,0,1.0,legitimate
+CONFIRM YOUR CREDIT CARD,Update your credit card information now,payment@ebay.com,1,8.8,phishing
+Welcome to the Team,Welcome to our team We are glad to have you on board,hr@company.com,0,1.4,legitimate
+ACCOUNT SUSPENDED,Your account has been suspended Verify immediately,security@dropbox.com,1,9.7,phishing
+Client Meeting Notes,Notes from the client meeting held this morning,sales@company.com,0,2.6,legitimate
+CLICK HERE TO VERIFY,Click here to verify your information immediately,verify@google.com,1,9.5,phishing
+Office Relocation Announcement,Our office will be relocating to a new building next month,facilities@company.com,0,1.6,legitimate
+UNUSUAL ACTIVITY DETECTED,Unusual activity detected on your account Click here to review,security@facebook.com,1,9.4,phishing
+Code Deployment Schedule,Code deployment scheduled for Friday evening,devops@company.com,0,2.0,legitimate
+RESET PASSWORD NOW,Reset your password now to maintain account security,security@twitter.com,1,9.6,phishing
+Bonus Announcement,Year-end bonuses have been approved and will be distributed,finance@company.com,0,1.7,legitimate
+CONFIRM ACCOUNT STATUS,Confirm your account status to continue,verify@instagram.com,1,9.3,phishing
+Team Building Event,Team building event scheduled for next Friday,hr@company.com,0,1.5,legitimate
+ACTION REQUIRED IMMEDIATELY,Immediate action required on your account,support@slack.com,1,9.8,phishing
+Weekly Standup Notes,Notes from the weekly standup meeting,manager@company.com,0,1.8,legitimate
+UPDATE PAYMENT METHOD,Update your payment method to avoid service interruption,billing@spotify.com,1,8.9,phishing
+Documentation Update,Important documentation updates posted on the wiki,documentation@company.com,0,2.1,legitimate
+VERIFY YOUR IDENTITY,Verify your identity to unlock your account,security@xbox.com,1,9.7,phishing
+Certification Renewal,Your certification is expiring please renew,admin@company.com,0,2.3,legitimate
+ACCOUNT AT RISK,Your account is at risk Click here immediately,alert@paypal.com,1,9.5,phishing
+Holiday Party Details,Details for our holiday party scheduled for December 15,hr@company.com,0,1.2,legitimate
+CONFIRM CARD DETAILS,Confirm your card details to complete purchase,checkout@amazon.com,1,8.8,phishing
+Monthly KPI Report,Monthly KPI report for the department,manager@company.com,0,2.2,legitimate
+IMMEDIATE VERIFICATION NEEDED,Immediate verification needed for your account,verify@bank.com,1,9.9,phishing
+New Hire Orientation,New hire orientation is scheduled for Monday,hr@company.com,0,1.3,legitimate
+PROTECT YOUR ACCOUNT,Protect your account by confirming your password,security@microsoft.com,1,9.4,phishing
+Project Deadline Extension,Project deadline has been extended to next week,project@company.com,0,1.9,legitimate
+VERIFY ACCOUNT NOW,Verify your account now or it will be closed,support@google.com,1,9.6,phishing
+Lunch and Learn Announcement,Lunch and learn session this Wednesday at noon,events@company.com,0,1.4,legitimate
+CONFIRM IDENTITY URGENTLY,Confirm your identity urgently to avoid account closure,alert@apple.com,1,9.5,phishing
+Client Feedback Report,Client feedback report from this quarters meetings,sales@company.com,0,2.4,legitimate
+UNUSUAL SIGN-IN ACTIVITY,Unusual sign-in activity detected on your account,security@microsoft.com,1,9.3,phishing
+Training Completion Reminder,Reminder to complete your annual security training,training@company.com,0,1.7,legitimate
+UPDATE ACCOUNT INFORMATION,Update your account information immediately,verify@facebook.com,1,8.7,phishing
+Software Update Available,New software update available for your workstation,it@company.com,0,2.0,legitimate
+SECURE YOUR ACCOUNT,Secure your account by updating your password now,security@twitter.com,1,9.8,phishing
+Employee Handbook Update,Employee handbook has been updated please review,hr@company.com,0,1.6,legitimate
+VERIFY PAYMENT DETAILS,Verify your payment details to continue service,billing@netflix.com,1,9.1,phishing
+Promotion Announcement,Congratulations you have been promoted,hr@company.com,0,1.1,legitimate
+ACCOUNT LOCKED FOR SECURITY,Your account has been locked confirm to unlock,alert@linkedin.com,1,9.7,phishing
+Department Restructure,New department structure effective next month,management@company.com,0,2.5,legitimate
+CONFIRM ACCOUNT OWNERSHIP,Confirm you own this account immediately,verify@dropbox.com,1,9.4,phishing
+Conference Registration,Registration open for our annual conference,events@company.com,0,1.8,legitimate
+SUSPICIOUS LOGIN ATTEMPT,Suspicious login attempt detected please confirm,security@ebay.com,1,9.6,phishing
+Internship Program,Internship program applications now being accepted,hr@company.com,0,1.5,legitimate
+VERIFY YOUR INFORMATION,Verify your information to maintain account access,support@instagram.com,1,9.2,phishing
+Quarterly Business Review,Quarterly business review scheduled for next month,management@company.com,0,2.3,legitimate
+PROTECT YOUR DATA,Protect your data by confirming account details,security@slack.com,1,8.9,phishing
+Employee Appreciation,Thank you for your hard work this year,hr@company.com,0,1.4,legitimate
+CONFIRM ACCOUNT ACCESS,Confirm your account access immediately,alert@spotify.com,1,9.5,phishing
+Compliance Training Available,New compliance training module available,training@company.com,0,1.9,legitimate
+UPDATE SECURITY SETTINGS,Update your security settings now,security@xbox.com,1,9.3,phishing
+Team Recognition Program,Submit nominations for our team recognition program,hr@company.com,0,1.2,legitimate
+VERIFY ACCOUNT DETAILS,Verify account details to prevent suspension,verify@paypal.com,1,9.7,phishing
+Parking Lot Assignment,New parking lot assignments effective Monday,facilities@company.com,0,1.6,legitimate
+SUSPICIOUS TRANSACTION,Suspicious transaction detected click here,alert@bank.com,1,9.8,phishing
+Equipment Request Process,New equipment request process is now available,procurement@company.com,0,2.1,legitimate
+CONFIRM YOUR IDENTITY PLEASE,Confirm your identity please verify account,security@paypal.com,1,9.6,phishing
+Referral Bonus Program,New referral bonus program now available,hr@company.com,0,1.3,legitimate
+ACCOUNT NEEDS VERIFICATION,Your account needs verification immediately,support@amazon.com,1,9.4,phishing
+Annual Survey,Please complete the annual employee survey,hr@company.com,0,1.8,legitimate

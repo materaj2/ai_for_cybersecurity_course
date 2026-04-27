@@ -1,0 +1,8 @@
+# This file intentionally blank.
+#
+# outputs/ is where Claude writes:
+#   - briefing_<YYYY-MM-DD>.md      (daily triage loop output)
+#   - compile_<YYYY-MM-DD>.md       (summary of what changed during incremental compile)
+#   - health_check_<YYYY-MM>.md     (monthly health check output)
+#
+# Contents are ephemeral — commit only the ones you act on.

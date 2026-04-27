@@ -1,0 +1,126 @@
+{
+  "scenario": "Lab 10 CVE triage — vulnerabilities relevant to a Volt-Typhoon-style intrusion",
+  "as_of_date": "2026-04-26",
+  "context": "Vuln scan returned 47 CVEs across 220 internet-facing assets. Prioritise patching this weekend. Cross-reference EPSS + CISA KEV + threat actor association.",
+  "cves": [
+    {
+      "cve": "CVE-2023-27997",
+      "product": "Fortinet FortiOS / FortiProxy SSL-VPN",
+      "summary": "Heap buffer overflow in sslvpnd; pre-auth RCE via crafted xauth packet.",
+      "cvss": 9.8,
+      "epss": 0.97,
+      "kev": true,
+      "actor_associations": ["Volt Typhoon", "APT41", "miscellaneous ransomware affiliates"],
+      "asset_count_in_estate": 4,
+      "patch_available": true,
+      "first_seen_in_kev": "2023-06-14"
+    },
+    {
+      "cve": "CVE-2024-39717",
+      "product": "Versa Director GUI",
+      "summary": "Unrestricted file upload allows authenticated RCE; abused by Volt Typhoon for ISP/MSP pivoting.",
+      "cvss": 7.2,
+      "epss": 0.62,
+      "kev": true,
+      "actor_associations": ["Volt Typhoon"],
+      "asset_count_in_estate": 0,
+      "patch_available": true,
+      "first_seen_in_kev": "2024-08-23"
+    },
+    {
+      "cve": "CVE-2023-46805",
+      "product": "Ivanti Connect Secure / Policy Secure",
+      "summary": "Authentication bypass chain (combined with CVE-2024-21887 for unauthenticated RCE).",
+      "cvss": 8.2,
+      "epss": 0.95,
+      "kev": true,
+      "actor_associations": ["UNC5221 (China-nexus)", "miscellaneous"],
+      "asset_count_in_estate": 2,
+      "patch_available": true,
+      "first_seen_in_kev": "2024-01-10"
+    },
+    {
+      "cve": "CVE-2024-21887",
+      "product": "Ivanti Connect Secure",
+      "summary": "Command injection via Web component; chained with CVE-2023-46805.",
+      "cvss": 9.1,
+      "epss": 0.97,
+      "kev": true,
+      "actor_associations": ["UNC5221", "Volt Typhoon"],
+      "asset_count_in_estate": 2,
+      "patch_available": true,
+      "first_seen_in_kev": "2024-01-10"
+    },
+    {
+      "cve": "CVE-2022-26485",
+      "product": "Versa Director SD-WAN",
+      "summary": "Use-after-free in XSLT processing; pre-auth RCE; Volt Typhoon staging path.",
+      "cvss": 9.8,
+      "epss": 0.71,
+      "kev": false,
+      "actor_associations": ["Volt Typhoon (Cobalt Strike infra)"],
+      "asset_count_in_estate": 0,
+      "patch_available": true
+    },
+    {
+      "cve": "CVE-2023-20198",
+      "product": "Cisco IOS XE Web UI",
+      "summary": "Privilege escalation via unauthenticated WebUI account creation; massive 2023 incident.",
+      "cvss": 10.0,
+      "epss": 0.98,
+      "kev": true,
+      "actor_associations": ["unattributed but used by multiple state actors"],
+      "asset_count_in_estate": 1,
+      "patch_available": true,
+      "first_seen_in_kev": "2023-10-16"
+    },
+    {
+      "cve": "CVE-2024-3400",
+      "product": "Palo Alto GlobalProtect",
+      "summary": "Command injection in GlobalProtect feature; unauth RCE on PAN-OS.",
+      "cvss": 10.0,
+      "epss": 0.97,
+      "kev": true,
+      "actor_associations": ["UTA0218", "miscellaneous"],
+      "asset_count_in_estate": 3,
+      "patch_available": true,
+      "first_seen_in_kev": "2024-04-12"
+    },
+    {
+      "cve": "CVE-2017-11882",
+      "product": "Microsoft Office Equation Editor",
+      "summary": "Stack overflow in EQNEDT32; classic phishing payload, very dated but still found.",
+      "cvss": 7.8,
+      "epss": 0.94,
+      "kev": true,
+      "actor_associations": ["nearly every APT and crimeware family since 2017"],
+      "asset_count_in_estate": 38,
+      "patch_available": true,
+      "first_seen_in_kev": "2021-11-03"
+    },
+    {
+      "cve": "CVE-2020-1472",
+      "product": "Microsoft Netlogon (Zerologon)",
+      "summary": "Cryptographic auth bypass; instant DC takeover via Netlogon RPC.",
+      "cvss": 10.0,
+      "epss": 0.97,
+      "kev": true,
+      "actor_associations": ["multiple ransomware affiliates", "Iranian state actors"],
+      "asset_count_in_estate": 2,
+      "patch_available": true,
+      "first_seen_in_kev": "2021-11-03"
+    },
+    {
+      "cve": "CVE-2024-1709",
+      "product": "ConnectWise ScreenConnect",
+      "summary": "Authentication bypass in setup wizard; Black Basta + Volt Typhoon adjacent.",
+      "cvss": 10.0,
+      "epss": 0.95,
+      "kev": true,
+      "actor_associations": ["Black Basta", "miscellaneous ransomware"],
+      "asset_count_in_estate": 0,
+      "patch_available": true,
+      "first_seen_in_kev": "2024-02-22"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Incident-2026-04-23 — Suspected lateral movement + data staging",
+  "version": "3.0",
+  "synthetic": true,
+  "description": "30-minute capstone bundle. Multi-stage attack: phishing entry → credential theft → lateral movement → data staging. Use Lab 4 (log analysis), Lab 9 (memory forensics intuition), Lab 10 (CVE+EPSS), Lab 12 (vuln triage), and Claude Desktop end-to-end to draft the 1-page incident report.",
+  "scope": {
+    "hosts": ["WS-FINANCE-01", "WS-FINANCE-02", "FILE-SRV-01", "DC-01"],
+    "users": ["alice.smith", "sarah.chen", "svc-jenkins", "admin"],
+    "window": ["2026-04-23T07:00:00Z", "2026-04-23T13:00:00Z"]
+  },
+  "events": [
+    {"timestamp": "2026-04-23T07:14:22Z", "host": "WS-FINANCE-01", "event_type": "email_delivered", "user": "alice.smith", "subject": "Q2 budget review — please open", "sender": "external_finance@bit.ly", "details": "attachment: budget_q2.xlsx.lnk"},
+    {"timestamp": "2026-04-23T07:14:55Z", "host": "WS-FINANCE-01", "event_type": "process_create", "user": "alice.smith", "process": "OUTLOOK.EXE", "ppid": 4128, "pid": 7012, "cmdline": "OUTLOOK.EXE /recycle"},
+    {"timestamp": "2026-04-23T07:18:02Z", "host": "WS-FINANCE-01", "event_type": "process_create", "user": "alice.smith", "process": "powershell.exe", "ppid": 7012, "pid": 9252, "cmdline": "powershell.exe -NoP -W Hidden -EncodedCommand JABjbGll..."},
+    {"timestamp": "2026-04-23T07:18:08Z", "host": "WS-FINANCE-01", "event_type": "network_conn", "user": "alice.smith", "process": "powershell.exe", "src_ip": "10.42.1.55", "dst_ip": "198.51.100.74", "dst_port": 443, "bytes_out": 1247},
+    {"timestamp": "2026-04-23T07:19:08Z", "host": "WS-FINANCE-01", "event_type": "network_conn", "user": "alice.smith", "process": "powershell.exe", "src_ip": "10.42.1.55", "dst_ip": "198.51.100.74", "dst_port": 443, "bytes_out": 412},
+    {"timestamp": "2026-04-23T07:20:08Z", "host": "WS-FINANCE-01", "event_type": "network_conn", "user": "alice.smith", "process": "powershell.exe", "src_ip": "10.42.1.55", "dst_ip": "198.51.100.74", "dst_port": 443, "bytes_out": 380},
+    {"timestamp": "2026-04-23T07:21:08Z", "host": "WS-FINANCE-01", "event_type": "network_conn", "user": "alice.smith", "process": "powershell.exe", "src_ip": "10.42.1.55", "dst_ip": "198.51.100.74", "dst_port": 443, "bytes_out": 412},
+    {"timestamp": "2026-04-23T07:22:08Z", "host": "WS-FINANCE-01", "event_type": "network_conn", "user": "alice.smith", "process": "powershell.exe", "src_ip": "10.42.1.55", "dst_ip": "198.51.100.74", "dst_port": 443, "bytes_out": 396},
+    {"timestamp": "2026-04-23T07:25:30Z", "host": "WS-FINANCE-01", "event_type": "file_write", "user": "alice.smith", "path": "C:\\Users\\alice.smith\\AppData\\Local\\Temp\\sysupd.exe", "size": 487424, "sha256": "f1d9...88c2"},
+    {"timestamp": "2026-04-23T07:25:45Z", "host": "WS-FINANCE-01", "event_type": "process_create", "user": "alice.smith", "process": "sysupd.exe", "ppid": 9252, "pid": 9244, "cmdline": "C:\\Users\\alice.smith\\AppData\\Local\\Temp\\sysupd.exe"},
+    {"timestamp": "2026-04-23T07:26:01Z", "host": "WS-FINANCE-01", "event_type": "registry_write", "user": "alice.smith", "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", "value_name": "Updater", "value": "C:\\Users\\alice.smith\\AppData\\Local\\Temp\\sysupd.exe"},
+    {"timestamp": "2026-04-23T08:02:14Z", "host": "WS-FINANCE-01", "event_type": "process_create", "user": "alice.smith", "process": "cmd.exe", "ppid": 9244, "pid": 9268, "cmdline": "cmd.exe /c \"whoami /all && net group 'Domain Admins' /domain && nltest /dclist:\""},
+    {"timestamp": "2026-04-23T08:14:33Z", "host": "WS-FINANCE-01", "event_type": "process_create", "user": "alice.smith", "process": "rundll32.exe", "ppid": 9244, "pid": 9284, "cmdline": "rundll32.exe C:\\Users\\alice.smith\\AppData\\Roaming\\winupd.dll,Init /i:1"},
+    {"timestamp": "2026-04-23T08:42:18Z", "host": "WS-FINANCE-01", "event_type": "auth_attempt", "user": "admin", "src_ip": "10.42.1.55", "dst_host": "DC-01", "result": "failure"},
+    {"timestamp": "2026-04-23T08:42:19Z", "host": "WS-FINANCE-01", "event_type": "auth_attempt", "user": "Administrator", "src_ip": "10.42.1.55", "dst_host": "DC-01", "result": "failure"},
+    {"timestamp": "2026-04-23T08:42:20Z", "host": "WS-FINANCE-01", "event_type": "auth_attempt", "user": "svc-jenkins", "src_ip": "10.42.1.55", "dst_host": "DC-01", "result": "failure"},
+    {"timestamp": "2026-04-23T08:42:21Z", "host": "WS-FINANCE-01", "event_type": "auth_attempt", "user": "svc-backup", "src_ip": "10.42.1.55", "dst_host": "DC-01", "result": "success", "details": "ntlm_hash_seen=true"},
+    {"timestamp": "2026-04-23T08:43:02Z", "host": "DC-01", "event_type": "ssh_connection", "user": "svc-backup", "src_ip": "10.42.1.55", "dst_ip": "10.42.0.5", "dst_port": 22, "result": "success"},
+    {"timestamp": "2026-04-23T08:45:11Z", "host": "DC-01", "event_type": "process_create", "user": "svc-backup", "process": "ntdsutil.exe", "cmdline": "ntdsutil.exe \"ac in ntds\" \"ifm\" \"create full c:\\temp\\ntds_dump\" q q"},
+    {"timestamp": "2026-04-23T08:48:33Z", "host": "DC-01", "event_type": "file_write", "user": "svc-backup", "path": "c:\\temp\\ntds_dump\\Active Directory\\ntds.dit", "size": 27834112},
+    {"timestamp": "2026-04-23T09:01:47Z", "host": "FILE-SRV-01", "event_type": "ssh_connection", "user": "svc-backup", "src_ip": "10.42.1.55", "dst_ip": "10.42.0.10", "dst_port": 22, "result": "success"},
+    {"timestamp": "2026-04-23T09:14:22Z", "host": "FILE-SRV-01", "event_type": "file_read", "user": "svc-backup", "path": "/srv/finance/Q2_forecast_confidential.xlsx", "size": 4823022},
+    {"timestamp": "2026-04-23T09:14:25Z", "host": "FILE-SRV-01", "event_type": "file_read", "user": "svc-backup", "path": "/srv/finance/payroll_2026.csv", "size": 982334},
+    {"timestamp": "2026-04-23T09:14:31Z", "host": "FILE-SRV-01", "event_type": "file_read", "user": "svc-backup", "path": "/srv/legal/M&A_proposal_draft.docx", "size": 2114876},
+    {"timestamp": "2026-04-23T09:18:02Z", "host": "FILE-SRV-01", "event_type": "process_create", "user": "svc-backup", "process": "tar", "cmdline": "tar -czf /tmp/.staged.tar.gz /srv/finance /srv/legal"},
+    {"timestamp": "2026-04-23T09:32:11Z", "host": "FILE-SRV-01", "event_type": "network_conn", "user": "svc-backup", "process": "curl", "src_ip": "10.42.0.10", "dst_ip": "203.0.113.42", "dst_port": 443, "bytes_out": 7920232, "details": "uploaded /tmp/.staged.tar.gz"},
+    {"timestamp": "2026-04-23T09:34:22Z", "host": "FILE-SRV-01", "event_type": "file_delete", "user": "svc-backup", "path": "/tmp/.staged.tar.gz"},
+    {"timestamp": "2026-04-23T11:00:14Z", "host": "WS-FINANCE-01", "event_type": "process_create", "user": "alice.smith", "process": "wevtutil.exe", "cmdline": "wevtutil.exe cl Security"}
+  ],
+  "iocs_to_find": {
+    "c2_ip": "198.51.100.74",
+    "exfil_ip": "203.0.113.42",
+    "compromised_account": "svc-backup",
+    "persistence_dll": "C:\\Users\\alice.smith\\AppData\\Roaming\\winupd.dll",
+    "staged_archive": "/tmp/.staged.tar.gz",
+    "exfil_size_bytes": 7920232
+  },
+  "expected_attck_chain": [
+    "T1566.001  Spearphishing Attachment",
+    "T1059.001  PowerShell (encoded)",
+    "T1071.001  Application Layer Protocol — Web (C2 beacon, 60s)",
+    "T1547.001  Registry Run Key persistence",
+    "T1003.003  NTDS dumping",
+    "T1078     Valid Accounts (svc-backup)",
+    "T1021.004  Remote Services: SSH",
+    "T1041     Exfiltration over C2",
+    "T1070.001  Indicator Removal: clear event log"
+  ],
+  "expected_deliverable": {
+    "format": "1-page markdown incident report",
+    "must_include": [
+      "Executive summary (3 sentences)",
+      "Timeline (4-6 phases with timestamps)",
+      "MITRE ATT&CK tags per phase",
+      "Top 5 IOCs with citations to event timestamps",
+      "One concrete detection rule (Sigma or SPL) for the C2 beacon",
+      "Containment recommendation (3 steps)"
+    ]
+  }
+}

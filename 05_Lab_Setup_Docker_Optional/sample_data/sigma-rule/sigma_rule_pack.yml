@@ -1,0 +1,494 @@
+# =============================================================================
+# Sigma rule pack — lab4_webapp_logs.json
+# Generated: 2026-04-26
+# Author: SECURE-D CENTER SOC
+# Logsource: webserver (cs-* fields, IIS-style — translate via your pipeline
+# for Apache/Nginx). Assumes URL-decoding is performed at parse time.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Command Injection with Shell Metacharacters + Recon/Download Commands
+#    Cluster: 45.227.255.12 (python-requests/2.31.0) hitting /api/v2/ping &
+#    /api/v2/lookup with payloads like ;wget http://.../m.elf|sh
+# -----------------------------------------------------------------------------
+title: Web OS Command Injection — Shell Metacharacters with Recon/Download
+id: c0f47f76-5519-48bf-9e58-cb17e89af6eb
+status: experimental
+description: |
+  Detects HTTP requests where a query parameter contains a shell
+  metacharacter together with a known reconnaissance, download, or
+  shell-spawning command. High-confidence indicator of OS command
+  injection (CWE-78) on endpoints that pass user input to a shell
+  (e.g. /api/v2/ping, /api/v2/lookup, diagnostic endpoints).
+references:
+  - https://owasp.org/www-community/attacks/Command_Injection
+  - https://cwe.mitre.org/data/definitions/78.html
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059
+  - attack.t1059.004
+logsource:
+  category: webserver
+detection:
+  selection_meta:
+    cs-uri-query|contains:
+      - ';'
+      - '|'
+      - '$('
+      - '`'
+      - '&&'
+      - '%0a'
+      - '%0d'
+  selection_cmd:
+    cs-uri-query|contains:
+      - 'wget '
+      - 'curl '
+      - 'whoami'
+      - 'id;'
+      - 'cat /etc'
+      - '/bin/sh'
+      - '/bin/bash'
+      - 'nc -'
+      - 'ncat '
+      - 'chmod +x'
+      - 'powershell'
+      - 'cmd.exe'
+      - 'netstat'
+      - '/tmp/'
+  condition: selection_meta and selection_cmd
+fields:
+  - c-ip
+  - cs-method
+  - cs-uri
+  - cs-User-Agent
+  - sc-status
+falsepositives:
+  - Diagnostic or admin endpoints that legitimately accept shell-like input;
+    whitelist by URI stem after review.
+level: critical
+
+---
+# -----------------------------------------------------------------------------
+# 2. SQL Injection Patterns
+#    Cluster: 185.220.101.42 (sqlmap/1.7.11) hitting /products, /api/v2/users,
+#    /api/v2/search, /login with UNION SELECT, WAITFOR, blind extraction,
+#    and DROP TABLE.
+# -----------------------------------------------------------------------------
+title: SQL Injection Payload in HTTP Request
+id: d34bd2d8-ca04-4aaa-8edd-712d798585ad
+status: experimental
+description: |
+  Detects classic SQL injection payloads in request URI or body. Covers
+  union-based, error-based, boolean-blind, time-based (WAITFOR/SLEEP/
+  BENCHMARK), and stacked-query (DROP/UPDATE) techniques.
+references:
+  - https://owasp.org/www-community/attacks/SQL_Injection
+  - https://github.com/sqlmapproject/sqlmap
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection_payload:
+    cs-uri|contains:
+      - 'UNION SELECT'
+      - 'UNION ALL SELECT'
+      - "OR 1=1"
+      - "OR '1'='1"
+      - "' OR '"
+      - 'WAITFOR DELAY'
+      - 'pg_sleep('
+      - 'SLEEP('
+      - 'BENCHMARK('
+      - 'information_schema'
+      - 'xp_cmdshell'
+      - 'CONCAT('
+      - 'CHAR('
+      - 'CAST('
+      - 'DROP TABLE'
+      - 'UPDATE users'
+      - 'INTO OUTFILE'
+      - "'--"
+      - "'#"
+      - "'/*"
+  selection_tools:
+    cs-User-Agent|contains:
+      - 'sqlmap'
+      - 'havij'
+      - 'sqlninja'
+      - 'jSQL'
+  condition: 1 of selection_*
+fields:
+  - c-ip
+  - cs-method
+  - cs-uri
+  - cs-User-Agent
+  - sc-status
+falsepositives:
+  - Site search functionality where users may enter SQL keywords.
+  - Security testing from authorised internal source IPs.
+level: critical
+
+---
+# -----------------------------------------------------------------------------
+# 3. SSRF Targeting Internal Services and Cloud Metadata
+#    Cluster: 203.0.113.150 (Java/11) hitting /api/v2/fetch?url= with
+#    169.254.169.254/iam, localhost:6379 (Redis), 127.0.0.1:8500 (Consul),
+#    file:///etc/passwd. Status 200 confirms outbound fetch occurred.
+# -----------------------------------------------------------------------------
+title: SSRF — Cloud Metadata or Internal Service Targeted via URL Parameter
+id: f4a8c9df-af3d-4373-9737-6ea3e1a048d9
+status: experimental
+description: |
+  Detects requests where a URL or URI parameter references cloud
+  metadata services (AWS/GCP/Azure), loopback addresses, IPv6 loopback,
+  or well-known internal service ports. High risk because successful
+  exploitation typically yields IAM credentials or backend-only data.
+references:
+  - https://owasp.org/www-community/attacks/Server_Side_Request_Forgery
+  - https://cwe.mitre.org/data/definitions/918.html
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.discovery
+  - attack.t1046
+logsource:
+  category: webserver
+detection:
+  selection_metadata:
+    cs-uri-query|contains:
+      - '169.254.169.254'
+      - 'metadata.google.internal'
+      - 'metadata.azure.com'
+      - '100.100.100.200'   # Alibaba
+  selection_loopback:
+    cs-uri-query|contains:
+      - '://127.'
+      - '://localhost'
+      - '://[::1]'
+      - '://0.0.0.0'
+      - '://[0:0:0:0'
+  selection_internal_ports:
+    cs-uri-query|contains:
+      - ':6379'    # Redis
+      - ':8500'    # Consul
+      - ':2375'    # Docker API
+      - ':2379'    # etcd
+      - ':10250'   # kubelet
+      - ':9200'    # Elasticsearch
+      - ':5984'    # CouchDB
+  selection_schemes:
+    cs-uri-query|contains:
+      - 'file://'
+      - 'gopher://'
+      - 'dict://'
+      - 'ftp://'
+  condition: 1 of selection_*
+fields:
+  - c-ip
+  - cs-method
+  - cs-uri
+  - cs-User-Agent
+  - sc-status
+falsepositives:
+  - URL-fetcher services that legitimately accept arbitrary URLs but
+    enforce egress controls server-side; review per endpoint.
+level: critical
+
+---
+# -----------------------------------------------------------------------------
+# 4. Log4Shell / JNDI Lookup Payload (CVE-2021-44228 + obfuscated variants)
+#    Cluster: 198.51.100.99 hitting /api/v2/search with JNDI strings in the
+#    User-Agent header (incl. ${${lower:j}ndi:...} obfuscation and Base64 cmd).
+# -----------------------------------------------------------------------------
+title: Log4j JNDI Injection (Log4Shell, CVE-2021-44228) in HTTP Request
+id: 137a472a-2d5d-4aac-9a32-305d738b751c
+status: experimental
+description: |
+  Detects JNDI lookup strings — including obfuscated and nested
+  variants — in any HTTP request field (URI, User-Agent, Referer,
+  X-Forwarded-For, etc.). Coverage targets CVE-2021-44228 and related
+  Log4j RCEs.
+references:
+  - https://logging.apache.org/log4j/2.x/security.html
+  - https://nvd.nist.gov/vuln/detail/CVE-2021-44228
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+logsource:
+  category: webserver
+detection:
+  selection_uri:
+    cs-uri|contains:
+      - '${jndi:'
+      - '${${'
+      - '${lower:'
+      - '${upper:'
+      - '${env:'
+      - '${sys:'
+      - 'jndi:ldap'
+      - 'jndi:ldaps'
+      - 'jndi:rmi'
+      - 'jndi:dns'
+      - 'jndi:iiop'
+      - 'jndi:nis'
+  selection_ua:
+    cs-User-Agent|contains:
+      - '${jndi:'
+      - '${${'
+      - '${lower:'
+      - '${upper:'
+      - '${env:'
+  selection_ref:
+    cs-Referer|contains:
+      - '${jndi:'
+      - '${${'
+      - '${lower:'
+  condition: 1 of selection_*
+fields:
+  - c-ip
+  - cs-uri
+  - cs-User-Agent
+  - cs-Referer
+  - sc-status
+falsepositives:
+  - Internal vulnerability scanners. Whitelist by source IP.
+level: critical
+
+---
+# -----------------------------------------------------------------------------
+# 5. Path Traversal / Local File Inclusion
+#    Cluster: 5.45.207.30 (curl/7.81.0) hitting /static/files and
+#    /api/v2/download with ../ ..\ %2e%2e ..;/ targeting /etc/passwd,
+#    win.ini, /proc/self/environ, /root/.ssh/id_rsa.
+# -----------------------------------------------------------------------------
+title: Path Traversal / Local File Inclusion Pattern
+id: a99453fb-3927-4c69-933f-2020ba704dc3
+status: experimental
+description: |
+  Detects directory-traversal sequences and references to high-value
+  filesystem targets in request URIs. Includes encoded variants
+  (%2e%2e, %2f, %5c) and the Tomcat-style ..;/ bypass.
+references:
+  - https://owasp.org/www-community/attacks/Path_Traversal
+  - https://cwe.mitre.org/data/definitions/22.html
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.discovery
+  - attack.t1083
+logsource:
+  category: webserver
+detection:
+  selection_traversal:
+    cs-uri|contains:
+      - '../'
+      - '..\\'
+      - '%2e%2e/'
+      - '%2e%2e%2f'
+      - '%2e%2e\\'
+      - '..%2f'
+      - '..%5c'
+      - '..;/'
+  selection_targets:
+    cs-uri|contains:
+      - '/etc/passwd'
+      - '/etc/shadow'
+      - '/proc/self/environ'
+      - '/proc/self/cmdline'
+      - 'boot.ini'
+      - 'win.ini'
+      - '.ssh/id_rsa'
+      - 'web.config'
+      - 'wp-config.php'
+  condition: 1 of selection_*
+fields:
+  - c-ip
+  - cs-method
+  - cs-uri
+  - cs-User-Agent
+  - sc-status
+falsepositives:
+  - Legitimate clients that double-encode pathnames; rare and worth
+    investigating regardless.
+level: high
+
+---
+# -----------------------------------------------------------------------------
+# 6. Reflected/Stored XSS Probe Patterns
+#    Cluster: 91.219.236.7 (XSStrike/3.1.5) hitting /api/v2/search,
+#    /profile, /comments with <script>, javascript:, on*=, <svg/onload.
+# -----------------------------------------------------------------------------
+title: Cross-Site Scripting Payload in HTTP Request
+id: 605d73ad-50db-4a93-9c11-d860b5c0b9eb
+status: experimental
+description: |
+  Detects script tags, JavaScript URI schemes, and inline event handlers
+  in HTTP request URIs — typical of reflected or stored XSS probes.
+  Also flags the XSStrike scanner User-Agent.
+references:
+  - https://owasp.org/www-community/attacks/xss/
+  - https://github.com/s0md3v/XSStrike
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection_payload:
+    cs-uri|contains:
+      - '<script'
+      - '%3Cscript'
+      - '%3cscript'
+      - 'javascript:'
+      - 'onerror='
+      - 'onload='
+      - 'onmouseover='
+      - 'onfocus='
+      - '<svg'
+      - '<iframe'
+      - 'document.cookie'
+      - 'alert('
+      - 'prompt('
+      - 'String.fromCharCode'
+  selection_tools:
+    cs-User-Agent|contains:
+      - 'XSStrike'
+      - 'xssrat'
+  condition: 1 of selection_*
+fields:
+  - c-ip
+  - cs-method
+  - cs-uri
+  - cs-User-Agent
+  - sc-status
+falsepositives:
+  - Pages that legitimately accept HTML in user content (e.g. CMS
+    editors); review by URI stem.
+level: medium
+
+---
+# -----------------------------------------------------------------------------
+# 7. IDOR — Bulk Enumeration of Per-User Private Endpoint
+#    Cluster: 203.0.113.99 (Burp/2024.5) issuing 120 unauthenticated GETs
+#    to /api/v2/users/<N>/private at 2-second intervals; 95 returned 200.
+# -----------------------------------------------------------------------------
+title: Per-User Private Endpoint Access (event)
+id: 0ead2d5d-808f-41ef-bbeb-8cfeb0447b13
+name: web_private_user_access
+status: experimental
+description: Single GET to /api/v2/users/<id>/private. Building block for the IDOR enumeration correlation rule below.
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+logsource:
+  category: webserver
+detection:
+  sel:
+    cs-method: 'GET'
+    cs-uri-stem|re: '^/api/v2/users/\d+/private$'
+  condition: sel
+level: informational
+---
+title: IDOR — Bulk Enumeration of Per-User Private Endpoint
+id: 8d53b030-6912-4a13-ae05-c19bc823a082
+status: experimental
+description: |
+  Detects a single source IP requesting more than 20 distinct
+  /api/v2/users/<id>/private resources within 5 minutes. Indicates
+  scripted enumeration of a per-user endpoint that does not enforce
+  authorisation (Broken Access Control / IDOR).
+references:
+  - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+  - https://cwe.mitre.org/data/definitions/639.html
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.discovery
+  - attack.t1087
+  - attack.collection
+correlation:
+  type: value_count
+  rules:
+    - web_private_user_access
+  group-by:
+    - c-ip
+  timespan: 5m
+  condition:
+    field: cs-uri-stem
+    gte: 20
+falsepositives:
+  - Internal service that legitimately walks the user table. Whitelist
+    its source IP / service account.
+level: high
+
+---
+# -----------------------------------------------------------------------------
+# 8. Web Login Brute Force
+#    Cluster: 185.142.236.42 (curl/7.81.0) — 80 POSTs to /login at 4s
+#    cadence, 79 x 401 followed by 1 x 200 (admin). Successful credential
+#    discovery + immediate compromise.
+# -----------------------------------------------------------------------------
+title: Failed Web Login Attempt (event)
+id: 9c1e8a4f-7d2b-4a7d-bfe9-9b6f5d33c011
+name: web_login_failure
+status: experimental
+description: Single failed authentication on /login. Building block for the brute-force correlation rule below.
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+logsource:
+  category: webserver
+detection:
+  sel:
+    cs-method: 'POST'
+    cs-uri-stem: '/login'
+    sc-status: 401
+  condition: sel
+level: informational
+---
+title: Web Login Brute Force from Single Source
+id: 4b1c5a39-2c7e-4b3a-8b9d-7f5a32e7d804
+status: experimental
+description: |
+  Detects 10+ failed POST /login attempts from a single source IP within
+  5 minutes — classic credential-stuffing or brute-force pattern.
+  Correlate downstream with any subsequent 200 from the same IP to
+  identify a successful guess (account takeover).
+references:
+  - https://owasp.org/www-community/attacks/Brute_force_attack
+author: SECURE-D CENTER SOC
+date: 2026/04/26
+tags:
+  - attack.credential_access
+  - attack.t1110
+  - attack.t1110.001
+  - attack.t1110.003
+correlation:
+  type: event_count
+  rules:
+    - web_login_failure
+  group-by:
+    - c-ip
+  timespan: 5m
+  condition:
+    gte: 10
+falsepositives:
+  - Misconfigured client retry loop, broken SSO integration, password
+    rotation flapping; verify by checking whether requests use a
+    consistent automation User-Agent.
+level: high
